@@ -2,11 +2,13 @@
 
 1つの GitHub Pages サイトに、**別 base の複数アプリ**（うち1つは MSW でモックした **OIDC リダイレクト認証**つき）と **Storybook（+MSW）** を共存させる検証用サンプル。
 
+`*.pages.github.io` のランダムサブドメイン（**ルート直下配信**）を前提とする。
+
 ```
-https://<user>.github.io/gh-pages-multi-demo/            ← ポータル
-https://<user>.github.io/gh-pages-multi-demo/appx/       ← App X（認証あり / /g/hoge も叩く）
-https://<user>.github.io/gh-pages-multi-demo/appy/       ← App Y（認証なし・別 base）
-https://<user>.github.io/gh-pages-multi-demo/storybook/  ← Storybook
+https://<random>.pages.github.io/            ← ポータル
+https://<random>.pages.github.io/appx/       ← App X（認証あり / /g/hoge も叩く）
+https://<random>.pages.github.io/appy/       ← App Y（認証なし・別 base）
+https://<random>.pages.github.io/storybook/  ← Storybook
 ```
 
 ## 前提
@@ -31,16 +33,15 @@ pnpm storybook    # Storybook
 
 ```sh
 # 複数アプリ(別base) + Storybook を deploy-out に集約し、404.html も配置する
-pnpm build:ghpages              # repo 名は既定 gh-pages-multi-demo
-pnpm build:ghpages <repo-name>  # repo 名を変える場合
+pnpm build:ghpages
 ```
 
-内部では各アプリを個別にビルドしている:
+ルート直下配信なので base に repo 名は付けない。内部では各アプリを個別にビルドしている:
 
 ```sh
-APP=appx VITE_BASE_URL=/<repo>/appx/ vite build --mode ghpages
-APP=appy VITE_BASE_URL=/<repo>/appy/ vite build --mode ghpages
-STORYBOOK_BASE_PATH=/<repo>/storybook/ storybook build
+APP=appx VITE_BASE_URL=/appx/ vite build --mode ghpages
+APP=appy VITE_BASE_URL=/appy/ vite build --mode ghpages
+STORYBOOK_BASE_PATH=/storybook/ storybook build
 ```
 
 ## デプロイ
