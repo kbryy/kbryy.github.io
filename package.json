@@ -7,6 +7,7 @@
   "scripts": {
     "dev:appx": "APP=appx vite",
     "dev:appy": "APP=appy vite",
+    "typecheck": "tsc --noEmit",
     "build:ghpages": "./scripts/build-ghpages.sh",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",

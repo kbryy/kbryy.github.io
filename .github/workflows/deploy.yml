@@ -29,6 +29,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Type check
+        run: pnpm typecheck
+
       - name: Verify MSW Service Worker exists
         run: test -f public/mockServiceWorker.js
 
