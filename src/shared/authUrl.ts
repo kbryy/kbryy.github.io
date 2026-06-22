@@ -1,7 +1,4 @@
-// サイトのベースURL（オリジン + base path）を返す。
-// 実アプリの getSiteUrl 相当だが、ここでは先頭セグメント前提をやめ BASE_URL 追従にしている。
-// dev(base="/")        -> origin
-// ghpages(base=/repo/appx/) -> origin + /repo/appx
+// サイトのベースURL（オリジン + base path）を返す。base(BASE_URL)追従。
 export const buildTenantUrl = () =>
   window.location.protocol + '//' + window.location.host
 

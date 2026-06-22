@@ -36,11 +36,11 @@ pnpm storybook    # Storybook
 pnpm build:ghpages
 ```
 
-ルート直下配信なので base に repo 名は付けない。内部では各アプリを個別にビルドしている:
+ルート直下配信なので base に repo 名は付けない。base は各アプリの `.env`（`VITE_BASE_URL`）から読む。内部では各アプリを個別にビルドしている:
 
 ```sh
-APP=appx VITE_BASE_URL=/appx/ vite build --mode ghpages
-APP=appy VITE_BASE_URL=/appy/ vite build --mode ghpages
+APP=appx vite build      # base は src/apps/appx/.env の VITE_BASE_URL=/appx/
+APP=appy vite build      # base は src/apps/appy/.env の VITE_BASE_URL=/appy/
 STORYBOOK_BASE_PATH=/storybook/ storybook build
 ```
 
@@ -57,34 +57,28 @@ STORYBOOK_BASE_PATH=/storybook/ storybook build
 
 ## 構成のポイント
 
-### ① base path（`ghpages` mode）
+### ① base path（`.env` 駆動）
 
-- アプリ: `vite.config.ts` が `process.env.APP` で対象アプリを root にし、`VITE_BASE_URL` を base にする
-- 各種 gh-pages 専用挙動は **`import.meta.env.MODE === "ghpages"`** で出し分ける
-  （boolean フラグではなく vite mode。`import.meta.env.DEV` は serve/build の2値しか持たず、
-  「gh-pages ビルド」と「本番ビルド」を区別できないため mode を使う）
-- router の basename 等も `import.meta.env.BASE_URL` 追従にする
+- アプリ: `vite.config.ts` が `process.env.APP` で対象アプリを root にし、その `.env` の
+  `VITE_BASE_URL` を `loadEnv` で読んで base にする（ハードコードしない）
+- router の basename も `import.meta.env.BASE_URL` 追従にする（base と一致）
 
 ### ② MSW Service Worker のスコープ
 
-Service Worker のスコープは配置ディレクトリ配下に限られる。`ghpages` mode では:
-
-```ts
-worker.start({ serviceWorker: { url: import.meta.env.BASE_URL + "mockServiceWorker.js" } })
-```
-
-として SW を `/<repo>/<app>/` 配下に置く。
-ハンドラの宛先（`/auth/v1/...`・`/g/hoge` などサブパスの外）も、
+ルート直下配信なので、`mockServiceWorker.js` を **サイトのルートに1つ**置けば、
+SW はルートスコープ（`/`）で全アプリの fetch を傍受できる（既定の `worker.start()` のまま）。
+ハンドラの宛先（`/auth/v1/...`・`/g/hoge` などアプリ base の外）も、
 **「アプリのページが出す fetch」なら宛先パスに関わらず SW が傍受できる**ため問題なくモックされる。
 
 ### ③ リダイレクト認証 + 404.html フォールバック
 
 OIDC リダイレクト認証は authorize への「画面遷移」を伴う。静的配信では proxy が無いので:
 
-- discovery が返す `authorization_endpoint` を **base 配下**に寄せる（`/<repo>/<app>/` 配下にする）
-- `404.html` を **認証アプリ（appx）の index.html のコピー**にする。GH Pages は未マッチパスに
-  404.html を **URL そのまま**で返すので、authorize / login-redirect に着地するとアプリが
-  正しい URL で起動し、`src/shared/mockAuth.ts` のフォールバックが redirect_uri へ折り返す
+- authorize は **オリジン直下**（`/auth/v1/connect/authorize`）。ルート直下配信ではサイトが
+  オリジン直下も所有するので、未マッチの authorize 遷移は `404.html` で受けられる
+- `404.html` を **認証アプリ（appx）の index.html のコピー**にする。未マッチパスに 404.html を
+  **URL そのまま**で返すので、authorize / login-redirect に着地するとアプリが正しい URL で
+  起動し、`src/shared/mockAuth.ts` のフォールバックが redirect_uri へ折り返す
   （= vite dev の proxy bypass の静的等価物。index.html 側に特別なスクリプトは不要）
 
 ## 構成

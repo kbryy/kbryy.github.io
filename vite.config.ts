@@ -2,14 +2,15 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 
-// 複数アプリ（src/apps/<APP>）を、それぞれ別の base で個別ビルドする。
-//   APP=appx VITE_BASE_URL=/<repo>/appx/ vite build --mode ghpages
+// 複数アプリ（src/apps/<APP>）を個別ビルドする。base は各アプリの .env(VITE_BASE_URL)から。
+//   APP=appx vite build
 // APP 未指定なら従来どおり（Storybook がこの config を読む際に root を奪わないため）。
 export default defineConfig(({ mode }) => {
-  // loadEnv の prefix を 'VITE_' に絞り、機密 env が誤って取り込まれないようにする。
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const base = env.VITE_BASE_URL ?? '/'
   const app = process.env.APP
+  // base は各アプリの .env(VITE_BASE_URL)から読む。
+  const envDir = app ? resolve(__dirname, 'src/apps', app) : process.cwd()
+  const env = loadEnv(mode, envDir, 'VITE_')
+  const base = env.VITE_BASE_URL ?? '/'
 
   return {
     base,

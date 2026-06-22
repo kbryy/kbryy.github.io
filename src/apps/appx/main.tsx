@@ -8,7 +8,7 @@ async function boot() {
   // 1) authorize に着地していたら IdP 代役として redirect_uri に折り返す（描画しない）
   if (handleAuthorizeLanding()) return
 
-  // 2) MSW 起動（ghpages モードでは base 配下スコープ）
+  // 2) MSW 起動（ルートスコープ）
   await startWorker()
 
   // 3) 認証保証（未認証なら authorize へ遷移。login-redirect なら token 交換）

@@ -7,16 +7,9 @@ import { http, HttpResponse } from 'msw'
 export const handlers = [
   http.get('/auth/v1/.well-known/openid-configuration', () => {
     const origin = window.location.origin + '/'
-    // authorization_endpoint は「画面遷移」先。GH Pages では SW スコープ/リポジトリ所有の
-    // 都合でオリジン直下を配信/傍受できないため、base 配下に寄せて 404.html で受ける。
-    // token 等は fetch なのでオリジン直下のままで MSW が傍受できる。
-    const authorizeBase =
-      import.meta.env.MODE === 'ghpages'
-        ? window.location.origin + import.meta.env.BASE_URL
-        : origin
     return HttpResponse.json({
       issuer: origin + 'auth',
-      authorization_endpoint: authorizeBase + 'auth/v1/connect/authorize',
+      authorization_endpoint: origin + 'auth/v1/connect/authorize',
       token_endpoint: origin + 'auth/v1/connect/token',
     })
   }),
