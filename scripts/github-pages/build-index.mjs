@@ -8,11 +8,12 @@ const existing = existsSync(manifestPath)
   ? JSON.parse(readFileSync(manifestPath, "utf8"))
   : [];
 
-// 当該デプロイ名を先頭に積み、最新MAX_DEPLOYS件だけ残す
-const ordered = [
-  DEPLOY_NAME,
-  ...existing.filter((name) => name !== DEPLOY_NAME),
-];
+// 当該環境(dev1〜dev5)を登録(既存なら上書き)し、番号順に並べる
+const slotNo = (name) => Number(name.replace(/\D/g, ""));
+const merged = existing.includes(DEPLOY_NAME)
+  ? existing
+  : [...existing, DEPLOY_NAME];
+const ordered = merged.sort((a, b) => slotNo(a) - slotNo(b));
 const kept = ordered.slice(0, MAX_DEPLOYS);
 const evicted = ordered.slice(MAX_DEPLOYS);
 

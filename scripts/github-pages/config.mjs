@@ -1,8 +1,4 @@
 export const DEPLOY_NAME = process.env.DEPLOY_NAME;
-if (!DEPLOY_NAME || !/^[A-Za-z0-9_.-]+$/.test(DEPLOY_NAME)) {
-  console.error("DEPLOY_NAME must match [A-Za-z0-9_.-]");
-  process.exit(1);
-}
 export const OUT_DIR = process.env.OUT_DIR || "deploy-out";
 export const MAX_DEPLOYS = 5;
 export const TARGETS = [

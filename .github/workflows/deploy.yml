@@ -1,15 +1,22 @@
 name: Deploy to GitHub Pages
 
 # ルート直下配信(ユーザーサイト kbryy.github.io)構成。
-# デプロイ名(deploy_name)別にスロットを積み増し、最新5件を保持する(edoc同型)。
+# デプロイ環境(dev1〜dev5)を選んでデプロイする。同じ環境を選ぶとそのスロットを上書きする(edoc同型)。
 
 on:
   workflow_dispatch:
     inputs:
       deploy_name:
-        description: "デプロイ名"
+        description: "デプロイ環境(dev1〜dev5)"
         required: true
-        type: string
+        type: choice
+        default: "dev1"
+        options:
+          - "dev1"
+          - "dev2"
+          - "dev3"
+          - "dev4"
+          - "dev5"
 
 permissions:
   actions: read
