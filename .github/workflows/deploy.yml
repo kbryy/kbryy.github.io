@@ -1,14 +1,18 @@
 name: Deploy to GitHub Pages
 
-# ルート直下配信(*.pages.github.io)構成。
-# 実アプリ(認証あり) + Storybook を 1サイトに集約してデプロイする。
+# ルート直下配信(ユーザーサイト kbryy.github.io)構成。
+# デプロイ名(deploy_name)別にスロットを積み増し、最新5件を保持する(edoc同型)。
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_name:
+        description: "デプロイ名"
+        required: true
+        type: string
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -25,12 +29,43 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
+      # 前回成功runのアーティファクトを復元して積み増す
+      - name: Get previous successful run ID
+        id: previous-run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'deploy.yml',
+              status: 'completed',
+              per_page: 20,
+            });
+            const successfulRun = data.workflow_runs.find((run) => run.conclusion === 'success');
+            core.setOutput('run_id', successfulRun?.id ?? '');
+
+      - name: Download previous Pages artifact
+        if: steps.previous-run.outputs.run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: prev
+          run-id: ${{ steps.previous-run.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Restore previous artifact into deploy-out
+        run: |
+          mkdir -p deploy-out
+          if [ -f prev/artifact.tar ]; then
+            tar -xf prev/artifact.tar -C deploy-out
+          fi
+
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js and pnpm with mise
-        uses: jdx/mise-action@v4
-        with:
-          version: 2026.4.7
+        uses: jdx/mise-action@v2
 
       - run: pnpm install --frozen-lockfile
 
@@ -40,17 +75,19 @@ jobs:
       - name: Verify MSW Service Worker exists
         run: test -f public/mockServiceWorker.js
 
-      # 複数アプリ(別base, 認証あり) + Storybook を deploy-out に集約し、404.html も配置する。
-      # *.pages.github.io はルート直下配信なので base に repo 名は付けない。
-      - name: Build all (apps + storybook)
-        run: ./scripts/build-ghpages.sh
+      # デプロイ名配下に各アプリ+Storybookをビルド集約し、index.html/manifestを更新する
+      - name: Build (apps + storybook), accumulate slot
+        env:
+          INPUT_DEPLOY_NAME: ${{ inputs.deploy_name }}
+        run: |
+          DEPLOY_NAME="$INPUT_DEPLOY_NAME" OUT_DIR="${GITHUB_WORKSPACE}/deploy-out" node scripts/build-github-pages.mjs
 
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: deploy-out
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4

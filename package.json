@@ -8,7 +8,7 @@
     "dev:appx": "APP=appx vite",
     "dev:appy": "APP=appy vite",
     "typecheck": "tsc --noEmit",
-    "build:ghpages": "./scripts/build-ghpages.sh",
+    "build:ghpages": "DEPLOY_NAME=${DEPLOY_NAME:-local} node scripts/build-github-pages.mjs",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.9.0"
   },
   "devDependencies": {
     "@storybook/addon-docs": "^10.4.1",
