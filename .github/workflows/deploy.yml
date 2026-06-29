@@ -29,6 +29,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # checkoutを先に実行する。checkoutのclean(git clean -ffdx)が後段の
+      # 復元(deploy-out)を消さないよう、復元より前に置く。
+      - uses: actions/checkout@v4
+
       # 前回成功runのアーティファクトを復元して積み増す
       - name: Get previous successful run ID
         id: previous-run
@@ -61,8 +65,6 @@ jobs:
           if [ -f prev/artifact.tar ]; then
             tar -xf prev/artifact.tar -C deploy-out
           fi
-
-      - uses: actions/checkout@v4
 
       - name: Setup Node.js and pnpm with mise
         uses: jdx/mise-action@v2
