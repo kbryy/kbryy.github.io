@@ -25,8 +25,8 @@ mkdir -p deploy-out/storybook && cp -r storybook-static/. deploy-out/storybook/
 
 # ルートスコープ SW（既定 /mockServiceWorker.js）。ルート直下に1つ置けば全アプリを傍受。
 cp deploy-out/appx/mockServiceWorker.js deploy-out/mockServiceWorker.js
-# SPA フォールバック。未マッチパス(authorize / login-redirect)を 404.html=認証アプリ(appx)の
-# index で受け、起動したアプリが redirect_uri へ折り返す。
-cp deploy-out/appx/index.html deploy-out/404.html
+# SPA フォールバック(案Eローダー)。未マッチパスを 404.html が受け、先頭セグメントから
+# 該当アプリのシェルをfetchして起動する(authorizeはredirect_uriへ折り返す)。
+cp scripts/404.html deploy-out/404.html
 
 echo "done -> deploy-out/ (サブドメインのルート直下に配信する)"

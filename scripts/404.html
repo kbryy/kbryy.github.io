@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Loading…</title>
+    <script>
+      // 404のURLを保持したまま、該当アプリ(先頭セグメント)のシェルを取得してその場で起動する
+      (function () {
+        const l = window.location;
+
+        // authorizeは同一オリジンのredirect_uriへ折り返す
+        if (l.pathname.endsWith("/auth/v1/connect/authorize")) {
+          const p = new URLSearchParams(l.search);
+          const redirect = new URL(p.get("redirect_uri") || "", l.origin);
+          if (redirect.origin !== l.origin) return;
+          redirect.searchParams.set("code", p.get("code_challenge") || "mock-code");
+          redirect.searchParams.set("state", p.get("state") || "");
+          l.replace(redirect.toString());
+          return;
+        }
+
+        // 先頭セグメント(=アプリ)のシェルを取得し、scriptを再生成して起動
+        const appRoot = "/" + l.pathname.split("/")[1] + "/";
+        fetch(appRoot)
+          .then((res) => (res.ok ? res.text() : Promise.reject(res.status)))
+          .then((html) => {
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const scripts = [...doc.querySelectorAll("script")];
+            scripts.forEach((s) => s.remove());
+            document.head.innerHTML = doc.head.innerHTML;
+            document.body.innerHTML = doc.body.innerHTML;
+            for (const old of scripts) {
+              const s = document.createElement("script");
+              for (const a of old.attributes) s.setAttribute(a.name, a.value);
+              s.textContent = old.textContent;
+              document.body.appendChild(s);
+            }
+          })
+          .catch(() => {
+            document.body.textContent = "Not found";
+          });
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
