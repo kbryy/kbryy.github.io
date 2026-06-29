@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gh-pages-multi-demo</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px;
+        line-height: 1.7;
+      }
+      section {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 1rem;
+        font-family: monospace;
+        margin: 0 0 4px;
+      }
+      .desc {
+        margin: 0 0 8px;
+        color: #6b7280;
+        white-space: pre-wrap;
+      }
+      .desc:empty {
+        display: none;
+      }
+      a {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>gh-pages-multi-demo</h1>
+    <section hidden>
+      <h2>dev1</h2>
+      <p class="desc" data-slot="dev1"></p>
+      <a href="./appx-dev1/">App X(認証あり)</a>
+      <a href="./appy-dev1/">App Y(認証なし)</a>
+      <a href="./storybook-dev1/">Storybook</a>
+    </section>
+    <section hidden>
+      <h2>dev2</h2>
+      <p class="desc" data-slot="dev2"></p>
+      <a href="./appx-dev2/">App X(認証あり)</a>
+      <a href="./appy-dev2/">App Y(認証なし)</a>
+      <a href="./storybook-dev2/">Storybook</a>
+    </section>
+    <section hidden>
+      <h2>dev3</h2>
+      <p class="desc" data-slot="dev3"></p>
+      <a href="./appx-dev3/">App X(認証あり)</a>
+      <a href="./appy-dev3/">App Y(認証なし)</a>
+      <a href="./storybook-dev3/">Storybook</a>
+    </section>
+    <section hidden>
+      <h2>dev4</h2>
+      <p class="desc" data-slot="dev4"></p>
+      <a href="./appx-dev4/">App X(認証あり)</a>
+      <a href="./appy-dev4/">App Y(認証なし)</a>
+      <a href="./storybook-dev4/">Storybook</a>
+    </section>
+    <section hidden>
+      <h2>dev5</h2>
+      <p class="desc" data-slot="dev5"></p>
+      <a href="./appx-dev5/">App X(認証あり)</a>
+      <a href="./appy-dev5/">App Y(認証なし)</a>
+      <a href="./storybook-dev5/">Storybook</a>
+    </section>
+    <script>
+      for (const el of document.querySelectorAll(".desc")) {
+        fetch(`./${el.dataset.slot}.json`)
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((d) => {
+            el.textContent = d.description || "";
+            el.closest("section").hidden = false;
+          })
+          .catch(() => {});
+      }
+    </script>
+  </body>
+</html>

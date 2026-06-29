@@ -1,15 +1,27 @@
 name: Deploy to GitHub Pages
 
 # ルート直下配信(ユーザーサイト kbryy.github.io)構成。
-# デプロイ名(deploy_name)別にスロットを積み増し、最新5件を保持する(edoc同型)。
+# デプロイ環境(dev1〜dev5)を選んでデプロイする。同じ環境を選ぶとそのスロットを上書きする(edoc同型)。
 
 on:
   workflow_dispatch:
     inputs:
       deploy_name:
-        description: "デプロイ名"
+        description: "デプロイ環境(dev1〜dev5)"
         required: true
+        type: choice
+        default: "dev1"
+        options:
+          - "dev1"
+          - "dev2"
+          - "dev3"
+          - "dev4"
+          - "dev5"
+      description:
+        description: "デプロイの説明(任意)"
+        required: false
         type: string
+        default: ""
 
 permissions:
   actions: read
@@ -77,12 +89,12 @@ jobs:
       - name: Verify MSW Service Worker exists
         run: test -f public/mockServiceWorker.js
 
-      # デプロイ名配下に各アプリ+Storybookをビルド集約し、index.html/manifestを更新する
-      - name: Build (apps + storybook), accumulate slot
+      - name: Build (apps + storybook)
         env:
           INPUT_DEPLOY_NAME: ${{ inputs.deploy_name }}
+          INPUT_DESCRIPTION: ${{ inputs.description }}
         run: |
-          DEPLOY_NAME="$INPUT_DEPLOY_NAME" OUT_DIR="${GITHUB_WORKSPACE}/deploy-out" node scripts/build-github-pages.mjs
+          DEPLOY_NAME="$INPUT_DEPLOY_NAME" DESCRIPTION="$INPUT_DESCRIPTION" OUT_DIR="${GITHUB_WORKSPACE}/deploy-out" node scripts/build-github-pages.mjs
 
       - uses: actions/configure-pages@v5
 

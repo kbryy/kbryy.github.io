@@ -8,7 +8,7 @@
     "dev:appx": "APP=appx vite",
     "dev:appy": "APP=appy vite",
     "typecheck": "tsc --noEmit",
-    "build:ghpages": "DEPLOY_NAME=${DEPLOY_NAME:-local} node scripts/build-github-pages.mjs",
+    "build:ghpages": "DEPLOY_NAME=${DEPLOY_NAME:-dev1} node scripts/build-github-pages.mjs",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

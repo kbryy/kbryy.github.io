@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, rmSync, mkdirSync } from "node:fs";
+import { cpSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEPLOY_NAME, OUT_DIR, TARGETS } from "./github-pages/config.mjs";
@@ -20,13 +20,14 @@ for (const { key, cmd, dist, env } of TARGETS) {
   cpSync(join(root, dist), dest, { recursive: true });
 }
 
-// ルートスコープSWとSPAフォールバックをルート直下へ配置
+// ルートスコープSW・SPAフォールバック・ポータルをルート直下へ配置
 cpSync(join(root, "public/mockServiceWorker.js"), join(OUT_DIR, "mockServiceWorker.js"));
 cpSync(join(root, "scripts/github-pages/404.html"), join(OUT_DIR, "404.html"));
+cpSync(join(root, "scripts/github-pages/index.html"), join(OUT_DIR, "index.html"));
 
-// index.htmlを生成
-execFileSync("node", [join(root, "scripts/github-pages/build-index.mjs")], {
-  stdio: "inherit",
-  env: { ...process.env, DEPLOY_NAME, OUT_DIR },
-});
+writeFileSync(
+  join(OUT_DIR, `${DEPLOY_NAME}.json`),
+  JSON.stringify({ description: process.env.DESCRIPTION ?? "" })
+);
+
 console.log(`done -> ${OUT_DIR}/ (${DEPLOY_NAME})`);
